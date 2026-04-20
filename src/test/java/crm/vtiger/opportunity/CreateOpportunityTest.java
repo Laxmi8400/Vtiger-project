@@ -1,5 +1,6 @@
 package crm.vtiger.opportunity;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Set;
 
@@ -9,22 +10,37 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.Select;
 
+import generic_utility.FileUtility;
+
 public class CreateOpportunityTest {
-	public static void main(String[] args) throws InterruptedException {
+	public static void main(String[] args) throws InterruptedException, IOException {
 		WebDriver driver = new ChromeDriver();
 		
 		driver.manage().window().maximize();
 		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(15));
 		
-		driver.get("http://localhost:8888");
+		//We Used Generic Utility Package and Used Fileutility.java to get the data from Properties File in one way
+		
+		FileUtility fUtil = new FileUtility();
+		
+		String URL=fUtil.getDataFromPropFile("url");
+		String USERNAME = fUtil.getDataFromPropFile("un");
+		String PASSWORD =fUtil.getDataFromPropFile("pwd");
+		
+		System.out.println(URL);
+		System.out.println(USERNAME);
+		System.out.println(PASSWORD);
+		
+		
+		driver.get(URL);
 		
 		//login
 		
 		WebElement un = driver.findElement(By.name("user_name"));
-		un.sendKeys("admin");
+		un.sendKeys(USERNAME);
 		
 		WebElement pwd = driver.findElement(By.name("user_password"));
-		pwd.sendKeys("manager");
+		pwd.sendKeys(PASSWORD);
 		
 		WebElement loginbtn = driver.findElement(By.id("submitButton"));
 		loginbtn.click();
@@ -43,7 +59,9 @@ public class CreateOpportunityTest {
 		
 		//Store the String Opportunity name-------
 		
-		 String oppName ="vtiger -2000 units";
+		 //String oppName ="vtiger -2000 units";
+		
+		String oppName = fUtil.getDataFromExcelFile("testdata",1 , 1);
 		 oppField.sendKeys(oppName);
 		 
 		 //Need to change window to select organization from lookup(+)sign window-------
@@ -69,10 +87,10 @@ public class CreateOpportunityTest {
 		 }
 		 
 		 //Intract In popup-------
+		 String relatedTo1 = fUtil.getDataFromExcelFile("testdata", 1, 2);
 		 
+		 driver.findElement(By.linkText(relatedTo1)).click();
 		 
-		WebElement oppRel= driver.findElement(By.linkText("awp"));
-		 oppRel.click();
 		 
 		 Thread.sleep(3000);
 		 
@@ -85,8 +103,13 @@ public class CreateOpportunityTest {
 		 
 		 WebElement salesStage = driver.findElement(By.name("sales_stage"));
 		 
-		 Select sel= new Select(salesStage);
-		 sel.selectByValue("Qualification");
+		// Select sel= new Select(salesStage);
+		 
+		 String stage = fUtil.getDataFromExcelFile("testdata", 2, 3);
+		 
+		 Select sel = new Select(salesStage);
+		 
+		 sel.selectByValue(stage);
 		
 		 //Click on save button-----------
 	

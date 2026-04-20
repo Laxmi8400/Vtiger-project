@@ -1,5 +1,6 @@
 package crm.vtiger.organization;
 
+import java.io.IOException;
 import java.time.Duration;
 
 import org.openqa.selenium.By;
@@ -7,22 +8,35 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 
+import generic_utility.FileUtility;
+
 public class CreateOrgTest {
-	public static void main(String[] args) throws InterruptedException {
+	public static void main(String[] args) throws InterruptedException, IOException {
 		WebDriver driver = new ChromeDriver();
 		driver.manage().window().maximize();
 		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(15));
 		
-		//login---------
+		// We Used Generic Utility package and fileutility.java to get the data from properties file in one go
 		
-		driver.get("http://localhost:8888");
+		FileUtility fUtil = new FileUtility();
+		String URL = fUtil.getDataFromPropFile("url");
+	    String USERNAME =fUtil.getDataFromPropFile("un");
+	    String PASSWORD = fUtil.getDataFromPropFile("pwd");
+	    
+	    System.out.println(URL);
+	    System.out.println(USERNAME);
+	    System.out.println(PASSWORD);
+	    
+	    //login---------
+		
+		driver.get(URL);
 		
 		WebElement un =driver.findElement(By.name("user_name"));
-		un.sendKeys("admin");
+		un.sendKeys(USERNAME);
 		
 		WebElement pwd=driver.findElement(By.name("user_password"));
 		
-		pwd.sendKeys("manager");
+		pwd.sendKeys(PASSWORD);
 		
 		WebElement loginbtn=driver.findElement(By.id("submitButton"));
 		loginbtn.click();
@@ -38,8 +52,12 @@ public class CreateOrgTest {
 	    
 	    WebElement orgField= driver.findElement(By.name("accountname"));
 	    
-	    String orgName = "awp";
-	    orgField.sendKeys(orgName);
+	   // String orgName = "awp";
+	    
+	     String orgName = fUtil.getDataFromExcelFile("testdata", 1, 1);
+	    
+	     orgField.sendKeys(orgName);
+	    
 	    
 	    driver.findElement(By.cssSelector("input[title='Save [Alt+S]']")).click();
 	    

@@ -17,6 +17,8 @@ public class GetDataFromJsonFile{
 		JSONObject pObj = (JSONObject)obj;
 		
 		String browser =pObj.get("bro").toString();
+		
+		System.out.println(browser);
 	}
 	
 }

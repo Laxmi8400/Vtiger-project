@@ -1,5 +1,6 @@
 package crm.vtiger.product;
 
+import java.io.IOException;
 import java.time.Duration;
 
 import org.openqa.selenium.By;
@@ -8,24 +9,39 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.interactions.Actions;
 
+import generic_utility.FileUtility;
+
 public class CreateProdTest {
-	public static void main(String[] args) throws InterruptedException {
+	public static void main(String[] args) throws InterruptedException, IOException {
 		
 		WebDriver driver = new ChromeDriver();
 		driver.manage().window().maximize();
 		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(15));
 		
 		
+		// We used Generic Utility package and used fileutility.java to get the data from properties file in one go ----
+		 
+		FileUtility fUtil = new FileUtility();
+		String URL =fUtil.getDataFromPropFile("url");
+		
+		String USERNAME = fUtil.getDataFromPropFile("un");
+		
+		String PASSWORD = fUtil.getDataFromPropFile("pwd");
+		
+		System.out.println(URL);
+		System.out.println(USERNAME);
+		System.out.println(PASSWORD);
+		
 		//login-------
 		
 		
-		driver.get("http://localhost:8888");
+		driver.get(URL);
 		
 	WebElement un=	driver.findElement(By.name("user_name"));
-	un.sendKeys("admin");
+	un.sendKeys(USERNAME);
 	
 	WebElement pwd = driver.findElement(By.name("user_password"));
-	pwd.sendKeys("manager");
+	pwd.sendKeys(PASSWORD);
 	
 	WebElement loginbtn = driver.findElement(By.id("submitButton"));
 	loginbtn.click();
@@ -40,8 +56,14 @@ public class CreateProdTest {
 	
 	WebElement prodField= driver.findElement(By.name("productname"));
 	
-	String prodName="ASUS Vivobook";
+	//String prodName="ASUS Vivobook";
+	//prodField.sendKeys(prodName);
+	
+	// LOAD DATA FROM EXCEL SHEET FOR PRODUCTNAME----
+	
+	String prodName =fUtil.getDataFromExcelFile("testdata",2,2);
 	prodField.sendKeys(prodName);
+	
 	
 	driver.findElement(By.cssSelector("input[title='Save [Alt+S]']")).click();
 	
